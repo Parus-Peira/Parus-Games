@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Герой повести «Треландонис» (1879)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #f4f7fb;
+    color: #1e293b;
+    padding: 16px;
+    display: flex;
+    justify-content: center;
+  }
+  .game-card {
+    background: #ffffff;
+    max-width: 680px;
+    width: 100%;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(15, 42, 74, 0.12);
+    overflow: hidden;
+    border: 2px solid #e2e8f0;
+  }
+  .header {
+    background: linear-gradient(135deg, #0f3a63 0%, #1d5d9b 100%);
+    color: #fff;
+    padding: 20px 24px;
+    text-align: center;
+  }
+  .header .badge {
+    display: inline-block;
+    background: #f59e0b;
+    color: #0f172a;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .header h1 {
+    font-size: 22px;
+    margin-bottom: 6px;
+  }
+  .header p {
+    font-size: 14px;
+    opacity: 0.9;
+  }
+  .progress-bar {
+    height: 6px;
+    background: #e2e8f0;
+    width: 100%;
+  }
+  .progress-fill {
+    height: 100%;
+    background: #f59e0b;
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+  .content {
+    padding: 24px;
+  }
+  .step-tag {
+    color: #1d5d9b;
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .story-box {
+    background: #f0f6fc;
+    border-left: 4px solid #1d5d9b;
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    font-size: 14.5px;
+    line-height: 1.5;
+    margin-bottom: 18px;
+    color: #334155;
+  }
+  .question {
+    font-size: 19px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .btn-opt {
+    background: #fff;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1e293b;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .btn-opt:hover:not(:disabled) {
+    border-color: #1d5d9b;
+    background: #f0f6fc;
+    transform: translateY(-1px);
+  }
+  .btn-opt.correct {
+    background: #dcfce7;
+    border-color: #16a34a;
+    color: #14532d;
+  }
+  .btn-opt.wrong {
+    background: #fee2e2;
+    border-color: #dc2626;
+    color: #7f1d1d;
+  }
+  .feedback {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+  .feedback.no { background: #fef3c7; color: #78350f; border: 1px solid #fcd34d; }
+  .btn-next {
+    margin-top: 18px;
+    width: 100%;
+    background: #1d5d9b;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: none;
+    transition: background 0.2s;
+  }
+  .btn-next:hover { background: #0f3a63; }
+  .btn-next.show { display: block; }
+  .result {
+    text-align: center;
+    padding: 10px 0;
+  }
+  .result .trophy { font-size: 54px; margin-bottom: 10px; }
+  .result h2 { font-size: 24px; color: #0f3a63; margin-bottom: 8px; }
+  .result p { font-size: 15px; line-height: 1.6; color: #334155; margin-bottom: 18px; }
+  .score-pill {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    font-weight: 800;
+    font-size: 18px;
+    padding: 8px 20px;
+    border-radius: 30px;
+    margin-bottom: 16px;
+    border: 2px solid #f59e0b;
+  }
+</style>
+</head>
+<body>
+
+<div class="game-card">
+  <div class="header">
+    <div class="badge">Кастелла • Лето 1879 года</div>
+    <h1>Герой повести «Треландонис»</h1>
+    <p>Интерактивная викторина по видеорассказу о приключениях Антониса в Пирее</p>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+  <div class="content" id="game-area"></div>
+</div>
+
+<script>
+const questions = [
+  {
+    tag: "Вопрос 1 из 6 • Знакомство в Кастелле",
+    story: "Летом 1879 года четверо детей из Александрии — Антонис, Александра, Пулудья и маленький Александрос — приезжают на каникулы в Пирей к дяде Дзордзи и тёте Мариэтте.",
+    q: "Какое нерушимое правило было у восьмилетнего Антониса («Безумного Антониса»)?",
+    opts: [
+      "Никогда не проигрывать в стеклянные шарики",
+      "Принципиально никогда не врать и честно отвечать за свои поступки",
+      "Всегда беспрекословно слушаться английскую гувернантку"
+    ],
+    ans: 1,
+    okText: "Верно! Несмотря на неукротимую энергию и бесконечные проказы, Антонис принципиально никогда не лгал и всегда честно отвечал за свои поступки.",
+    noText: "Не совсем! Главным правилом Антониса было никогда не врать и честно отвечать за всё, что он натворил."
+  },
+  {
+    tag: "Вопрос 2 из 6 • Дисциплина и соседи",
+    story: "За детьми присматривает строгая английская гувернантка мисс Райс, а по соседству останавливается греческий король с семьёй.",
+    q: "К кому без тени страха попытался завязать знакомство Антонис?",
+    opts: [
+      "К королевскому псу по кличке Дон",
+      "К капитану парохода в порту Пирея",
+      "К новому садовнику тёти Мариэтты"
+    ],
+    ans: 0,
+    okText: "Точно! Бесстрашный Антонис сразу решил подружиться с королевским псом по кличке Дон.",
+    noText: "Нет, Антонис без всякого страха попытался познакомиться с королевским псом по кличке Дон!"
+  },
+  {
+    tag: "Вопрос 3 из 6 • Беззаботные летние дни",
+    story: "Лето в Кастелле полно приключений: дети играют в марблы на улицах, карабкаются по скалам холма и экспериментируют с призмой.",
+    q: "Где дети устроили себе тайное укрытие?",
+    opts: [
+      "В заброшенной лодке на берегу моря",
+      "В подвале дома дяди Дзордзи",
+      "На ветвях акации"
+    ],
+    ans: 2,
+    okText: "Браво! Своё укрытие дети устроили прямо на ветвях акации.",
+    noText: "Почти! Тайное укрытие дети устроили в саду — на ветвях акации."
+  },
+  {
+    tag: "Вопрос 4 из 6 • Загадочные соседи",
+    story: "Помимо уличных сражений с местными мальчишками и опасного катания по крутым лестничным перилам, дети с интересом наблюдают за взрослыми вокруг.",
+    q: "Кто из соседей больше всего привлекал любопытство детей?",
+    opts: [
+      "Загадочная Русская дама (фрейлина королевы Ольги)",
+      "Городской архитектор",
+      "Учитель танцев из Афин"
+    ],
+    ans: 0,
+    okText: "Верно! Дети с большим любопытством наблюдали за загадочной Русской дамой — фрейлиной королевы Ольги (а также пытались разгадать тайны мисс Райс).",
+    noText: "Не угадали! Дети наблюдали за загадочной Русской дамой — фрейлиной королевы Ольги."
+  },
+  {
+    tag: "Вопрос 5 из 6 • «Печенье позора» и исповедь",
+    story: "После опасного падения в цистерну с водой и истории, когда Пулудья принесла от королевы Ольги карманы, набитые печеньем, Антонис назвал сладости «печеньем позора» и отказался съесть хоть штучку ради чести семьи.",
+    q: "Как вёл себя Антонис, получив домашний арест и лишение сладостей?",
+    opts: [
+      "Обиделся и сбежал на скалы Кастеллы",
+      "Переложил вину на младшего брата",
+      "Откровенно поговорил с дядей Дзордзи и честно признался во всех проступках"
+    ],
+    ans: 2,
+    okText: "Именно так! Антонис не прятался и не перекладывал вину — он честно признался во всех проступках в откровенном разговоре с дядей Дзордзи.",
+    noText: "На самом деле Антонис проявил мужество и честность: в откровенном разговоре с дядей Дзордзи он открыто признался во всех своих проступках."
+  },
+  {
+    tag: "Вопрос 6 из 6 • Финал и взросление",
+    story: "Наступает осень. После прощальной безобидной проказы дети собирают вещи и прощаются с морем и любимым домом в Кастелле.",
+    q: "Под чьим присмотром засыпает Антонис, мечтая о поступлении в мужскую школу?",
+    opts: [
+      "Под присмотром гувернантки мисс Райс",
+      "Под присмотром кухарки кира-Рини",
+      "Под присмотром старшей сестры Александры"
+    ],
+    ans: 1,
+    okText: "Превосходно! Под присмотром кухарки кира-Рини Антонис засыпает, с гордостью мечтая о мужской школе, новых друзьях и настоящих мальчишеских сражениях.",
+    noText: "В финале видео Антонис засыпает под присмотром кухарки кира-Рини, мечтая о поступлении в мужскую школу."
+  }
+];
+
+let current = 0;
+let score = 0;
+
+function render() {
+  const area = document.getElementById("game-area");
+  const progress = document.getElementById("progress");
+  progress.style.width = ((current / questions.length) * 100) + "%";
+
+  if (current >= questions.length) {
+    progress.style.width = "100%";
+    area.innerHTML = `
+      <div class="result">
+        <div class="trophy">⚓👑</div>
+        <h2>Отличный результат!</h2>
+        <div class="score-pill">Вы набрали ${score} из ${questions.length}</div>
+        <p>Вы внимательно посмотрели видеорассказ о лете 1879 года в Кастелле и хорошо знаете характер Антониса — неутомимого озорника, для которого честность и достоинство всегда были превыше всего.</p>
+        <button class="btn-next show" onclick="restart()">Пройти викторину ещё раз</button>
+      </div>
+    `;
+    return;
+  }
+
+  const item = questions[current];
+  area.innerHTML = `
+    <div class="step-tag">${item.tag}</div>
+    <div class="story-box">${item.story}</div>
+    <div class="question">${item.q}</div>
+    <div class="options">
+      ${item.opts.map((opt, i) => `<button class="btn-opt" onclick="check(${i}, this)">${opt}</button>`).join("")}
+    </div>
+    <div class="feedback" id="fb"></div>
+    <button class="btn-next" id="next-btn" onclick="nextQ()">${current === questions.length - 1 ? "Посмотреть результат →" : "Следующий вопрос →"}</button>
+  `;
+}
+
+function check(idx, btn) {
+  const item = questions[current];
+  const buttons = document.querySelectorAll(".btn-opt");
+  buttons.forEach(b => b.disabled = true);
+
+  const fb = document.getElementById("fb");
+  if (idx === item.ans) {
+    btn.classList.add("correct");
+    score++;
+    fb.className = "feedback show ok";
+    fb.textContent = "✅ " + item.okText;
+  } else {
+    btn.classList.add("wrong");
+    buttons[item.ans].classList.add("correct");
+    fb.className = "feedback show no";
+    fb.textContent = "💡 " + item.noText;
+  }
+  document.getElementById("next-btn").classList.add("show");
+}
+
+function nextQ() {
+  current++;
+  render();
+}
+
+function restart() {
+  current = 0;
+  score = 0;
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
