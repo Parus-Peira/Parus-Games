@@ -3,9 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Интерактивная викторина о лете Антониса в Кастелле и повести «Треландонис».">
+<meta name="theme-color" content="#0f3a63">
 <title>Герой повести «Треландонис» (1879)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { min-height: 100%; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     background: #f4f7fb;
@@ -13,6 +16,8 @@
     padding: 16px;
     display: flex;
     justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
   }
   .game-card {
     background: #ffffff;
@@ -26,9 +31,26 @@
   .header {
     background: linear-gradient(135deg, #0f3a63 0%, #1d5d9b 100%);
     color: #fff;
-    padding: 20px 24px;
+    padding: 20px 22px;
     text-align: center;
+    position: relative;
   }
+  .header-inner {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    align-items: center;
+    gap: 16px;
+  }
+  .header-image {
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 50% 20%;
+    border: 3px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.28);
+  }
+  .header-copy { text-align: left; }
   .header .badge {
     display: inline-block;
     background: #f59e0b;
@@ -96,7 +118,8 @@
     background: #fff;
     border: 2px solid #cbd5e1;
     border-radius: 10px;
-    padding: 14px 16px;
+    min-height: 48px;
+    padding: 13px 16px;
     font-size: 15px;
     font-weight: 600;
     color: #1e293b;
@@ -119,6 +142,13 @@
     border-color: #dc2626;
     color: #7f1d1d;
   }
+  .btn-opt:focus-visible,
+  .btn-next:focus-visible,
+  .icon-btn:focus-visible {
+    outline: 3px solid #f59e0b;
+    outline-offset: 3px;
+  }
+  .btn-opt:disabled { cursor: default; }
   .feedback {
     margin-top: 16px;
     padding: 14px 16px;
@@ -146,11 +176,41 @@
   }
   .btn-next:hover { background: #0f3a63; }
   .btn-next.show { display: block; }
+  .nav-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .nav-row .btn-next {
+    margin-top: 0;
+  }
+  .icon-btn {
+    min-width: 110px;
+    min-height: 48px;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    background: #fff;
+    color: #334155;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .icon-btn:hover { background: #f8fafc; border-color: #94a3b8; }
   .result {
     text-align: center;
     padding: 10px 0;
   }
-  .result .trophy { font-size: 54px; margin-bottom: 10px; }
+  .result-image {
+    display: block;
+    width: 180px;
+    height: 180px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 50% 18%;
+    border: 4px solid #f59e0b;
+    box-shadow: 0 8px 22px rgba(15, 42, 74, 0.16);
+  }
   .result h2 { font-size: 24px; color: #0f3a63; margin-bottom: 8px; }
   .result p { font-size: 15px; line-height: 1.6; color: #334155; margin-bottom: 18px; }
   .score-pill {
@@ -164,17 +224,48 @@
     margin-bottom: 16px;
     border: 2px solid #f59e0b;
   }
+  .best-score {
+    display: block;
+    color: #64748b;
+    font-size: 13px;
+    margin: -8px 0 14px;
+  }
+  @media (max-width: 480px) {
+    body { padding: 8px; }
+    .game-card { border-radius: 12px; }
+    .header { padding: 16px; }
+    .header-inner { grid-template-columns: 72px 1fr; gap: 12px; }
+    .header-image { width: 72px; height: 72px; }
+    .header h1 { font-size: 18px; }
+    .header p { font-size: 12.5px; line-height: 1.35; }
+    .header .badge { font-size: 10.5px; margin-bottom: 5px; }
+    .content { padding: 18px 16px; }
+    .question { font-size: 17px; }
+    .story-box { font-size: 14px; }
+    .nav-row { flex-direction: column-reverse; }
+    .icon-btn { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { scroll-behavior: auto !important; transition: none !important; }
+  }
 </style>
 </head>
 <body>
 
 <div class="game-card">
   <div class="header">
-    <div class="badge">Кастелла • Лето 1879 года</div>
-    <h1>Герой повести «Треландонис»</h1>
-    <p>Интерактивная викторина по видеорассказу о приключениях Антониса в Пирее</p>
+    <div class="header-inner">
+      <img class="header-image" src="Адонис 3 копия.jpg" alt="Портрет юного Антониса в морском костюме" width="92" height="92">
+      <div class="header-copy">
+        <div class="badge">Кастелла • Лето 1879 года</div>
+        <h1>Герой повести «Треландонис»</h1>
+        <p>Интерактивная викторина по видеорассказу о приключениях Антониса в Пирее</p>
+      </div>
+    </div>
   </div>
-  <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+  <div class="progress-bar" id="progress-bar" role="progressbar" aria-label="Прогресс викторины" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0">
+    <div class="progress-fill" id="progress"></div>
+  </div>
   <div class="content" id="game-area"></div>
 </div>
 
@@ -262,23 +353,46 @@ const questions = [
 
 let current = 0;
 let score = 0;
+let answered = false;
+const answers = Array(questions.length).fill(null);
 
 function render() {
   const area = document.getElementById("game-area");
   const progress = document.getElementById("progress");
-  progress.style.width = ((current / questions.length) * 100) + "%";
+  const progressBar = document.getElementById("progress-bar");
+  const completed = current >= questions.length ? questions.length : current;
+  progress.style.width = ((completed / questions.length) * 100) + "%";
+  progressBar.setAttribute("aria-valuenow", completed);
+  answered = false;
 
   if (current >= questions.length) {
     progress.style.width = "100%";
+    progressBar.setAttribute("aria-valuenow", questions.length);
+    score = answers.reduce((total, answer, index) => total + (answer === questions[index].ans ? 1 : 0), 0);
+    const percentage = Math.round((score / questions.length) * 100);
+    const previousBest = Number(localStorage.getItem("trelandonis-best") || 0);
+    const best = Math.max(previousBest, score);
+    localStorage.setItem("trelandonis-best", String(best));
+    let resultTitle = "Отличный результат!";
+    let resultText = "Вы внимательно посмотрели видеорассказ о лете 1879 года в Кастелле.";
+    if (percentage < 50) {
+      resultTitle = "Есть куда расти!";
+      resultText = "Советуем ещё раз посмотреть видеорассказ и обратить внимание на характер Антониса.";
+    } else if (percentage < 100) {
+      resultTitle = "Хороший результат!";
+      resultText = "Вы хорошо знаете историю Антониса, но несколько деталей стоит вспомнить.";
+    }
     area.innerHTML = `
       <div class="result">
-        <div class="trophy">⚓👑</div>
-        <h2>Отличный результат!</h2>
-        <div class="score-pill">Вы набрали ${score} из ${questions.length}</div>
-        <p>Вы внимательно посмотрели видеорассказ о лете 1879 года в Кастелле и хорошо знаете характер Антониса — неутомимого озорника, для которого честность и достоинство всегда были превыше всего.</p>
-        <button class="btn-next show" onclick="restart()">Пройти викторину ещё раз</button>
+        <img class="result-image" src="Адонис 2.jpg" alt="Антонис на фоне порта Пирея" width="180" height="180">
+        <h2>${resultTitle}</h2>
+        <div class="score-pill">Вы набрали ${score} из ${questions.length} (${percentage}%)</div>
+        <span class="best-score">Лучший результат: ${best} из ${questions.length}</span>
+        <p>${resultText}</p>
+        <button class="btn-next show" id="restart-btn">Пройти викторину ещё раз</button>
       </div>
     `;
+    document.getElementById("restart-btn").addEventListener("click", restart);
     return;
   }
 
@@ -286,16 +400,42 @@ function render() {
   area.innerHTML = `
     <div class="step-tag">${item.tag}</div>
     <div class="story-box">${item.story}</div>
-    <div class="question">${item.q}</div>
-    <div class="options">
-      ${item.opts.map((opt, i) => `<button class="btn-opt" onclick="check(${i}, this)">${opt}</button>`).join("")}
+    <div class="question" id="question">${item.q}</div>
+    <div class="options" role="group" aria-labelledby="question">
+      ${item.opts.map((opt, i) => `<button class="btn-opt" type="button" data-index="${i}">${opt}</button>`).join("")}
     </div>
-    <div class="feedback" id="fb"></div>
-    <button class="btn-next" id="next-btn" onclick="nextQ()">${current === questions.length - 1 ? "Посмотреть результат →" : "Следующий вопрос →"}</button>
+    <div class="feedback" id="fb" role="status" aria-live="polite"></div>
+    <div class="nav-row">
+      ${current > 0 ? `<button class="icon-btn" id="back-btn" type="button">← Назад</button>` : ""}
+      <button class="btn-next" id="next-btn" type="button">${current === questions.length - 1 ? "Посмотреть результат →" : "Следующий вопрос →"}</button>
+    </div>
   `;
+
+  document.querySelectorAll(".btn-opt").forEach(button => {
+    button.addEventListener("click", () => check(Number(button.dataset.index), button));
+  });
+  document.getElementById("next-btn").addEventListener("click", nextQ);
+  const backButton = document.getElementById("back-btn");
+  if (backButton) backButton.addEventListener("click", previousQ);
+
+  if (answers[current] !== null) {
+    const savedIndex = answers[current];
+    document.querySelectorAll(".btn-opt").forEach((button, index) => {
+      button.disabled = true;
+      if (index === savedIndex) button.classList.add(savedIndex === item.ans ? "correct" : "wrong");
+      if (index === item.ans) button.classList.add("correct");
+    });
+    const fb = document.getElementById("fb");
+    fb.className = "feedback show " + (savedIndex === item.ans ? "ok" : "no");
+    fb.textContent = (savedIndex === item.ans ? "✅ " : "💡 ") + (savedIndex === item.ans ? item.okText : item.noText);
+    document.getElementById("next-btn").classList.add("show");
+  }
 }
 
 function check(idx, btn) {
+  if (answered || answers[current] !== null) return;
+  answered = true;
+  answers[current] = idx;
   const item = questions[current];
   const buttons = document.querySelectorAll(".btn-opt");
   buttons.forEach(b => b.disabled = true);
@@ -320,9 +460,16 @@ function nextQ() {
   render();
 }
 
+function previousQ() {
+  if (current === 0) return;
+  current--;
+  render();
+}
+
 function restart() {
   current = 0;
   score = 0;
+  answers.fill(null);
   render();
 }
 
